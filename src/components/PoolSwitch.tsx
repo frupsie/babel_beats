@@ -4,6 +4,8 @@ interface Option {
   id: Pool;
   label: string;
   detail: string;
+  /** Said after the detail where there is room (the chart's date), and left out on the narrowest tabs. */
+  aside?: string;
   disabled: boolean;
 }
 
@@ -25,7 +27,13 @@ export function PoolSwitch({ pool, onChange, mixCount, mineCount, sgCount, chart
   const options: Option[] = [
     { id: 'mix', label: 'All Time', detail: `${mixCount} songs`, disabled: false },
     { id: 'mine', label: 'My playlists', detail: mineCount > 0 ? `${mineCount} songs` : 'none yet', disabled: mineCount === 0 },
-    { id: 'sg-now', label: 'Popular', detail: sgCount > 0 ? `SG top ${sgCount} · ${chartDate}` : 'not downloaded yet', disabled: sgCount === 0 },
+    {
+      id: 'sg-now',
+      label: 'Popular',
+      detail: sgCount > 0 ? `SG top ${sgCount}` : 'not downloaded yet',
+      aside: sgCount > 0 ? chartDate : undefined,
+      disabled: sgCount === 0,
+    },
   ];
 
   return (
@@ -37,7 +45,10 @@ export function PoolSwitch({ pool, onChange, mixCount, mineCount, sgCount, chart
           <input type="radio" name="pool" value={o.id} checked={pool === o.id} disabled={o.disabled} onChange={() => onChange(o.id)} />
           <span className="pool__face">
             <b>{o.label}</b>
-            <small>{o.detail}</small>
+            <small>
+              {o.detail}
+              {o.aside && <span className="pool__aside"> · {o.aside}</span>}
+            </small>
           </span>
         </label>
       ))}

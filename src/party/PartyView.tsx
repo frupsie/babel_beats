@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type MutableRefOb
 import { LANGUAGES, LANG_CODES, type LangCode } from '../data/languages';
 import { GuessBox } from '../components/GuessBox';
 import { Ladder } from '../components/Ladder';
+import { Mark } from '../components/Mark';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { PoolSwitch } from '../components/PoolSwitch';
 import { RangeField } from '../components/RangeField';
@@ -46,7 +47,7 @@ import {
   type PublicPlayer,
   type RoomState,
 } from './protocol';
-import { pipStates, progressLabel, type PipState } from './progress';
+import { pipStates, progressLabel } from './progress';
 import { roomFromUrl, roomLink, savedName, sessionName, useParty, type Party } from './useParty';
 import { claimPartyResult } from '../lib/storage';
 
@@ -266,7 +267,25 @@ function RoomCard({ state, me, party, onLeave }: { state: RoomState; me: PublicP
   );
 }
 
-const STATUS_MARK: Record<PublicPlayer['round']['status'], string> = { out: '–', waiting: '…', playing: '♪', won: '✓', lost: '✕' };
+/** The badge beside a player's name: drawn, like the attempt marks. */
+function StatusMark({ status }: { status: PublicPlayer['round']['status'] }) {
+  if (status === 'won') return <Mark kind="right" />;
+  if (status === 'lost') return <Mark kind="wrong" />;
+  return (
+    <svg className={`mark mark--${status}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {status === 'playing' && <path d="M9 6.5v11l9-5.5z" className="mark__solid" />}
+      {status === 'waiting' && (
+        <g className="mark__solid">
+          <circle cx="6.5" cy="12" r="1.6" />
+          <circle cx="12" cy="12" r="1.6" />
+          <circle cx="17.5" cy="12" r="1.6" />
+        </g>
+      )}
+      {status === 'out' && <path d="M7 12h10" />}
+    </svg>
+  );
+}
+
 const STATUS_WORD: Record<PublicPlayer['round']['status'], string> = {
   out: 'sitting this round out',
   waiting: 'loading the song',
@@ -275,8 +294,6 @@ const STATUS_WORD: Record<PublicPlayer['round']['status'], string> = {
   lost: 'missed it',
 };
 
-const PIP_MARK: Record<PipState, string> = { skip: '»', wrong: '✕', right: '✓', current: '', future: '', gone: '' };
-
 /** A player's attempts as small squares (skipped, wrong, right, the one they are on) with where they are in words. */
 function PlayerProgress({ round, attempts }: { round: PublicPlayer['round']; attempts: number }) {
   return (
@@ -284,7 +301,7 @@ function PlayerProgress({ round, attempts }: { round: PublicPlayer['round']; att
       <span className="progress__pips" aria-hidden="true">
         {pipStates(round, attempts).map((s, i) => (
           <i key={i} className={cx('pip', `is-${s}`)}>
-            {PIP_MARK[s]}
+            {(s === 'skip' || s === 'wrong' || s === 'right') && <Mark kind={s} />}
           </i>
         ))}
       </span>
@@ -310,7 +327,7 @@ function Scoreboard({ state, you }: { state: RoomState; you: string }) {
           <li key={p.id} className={cx('scoreboard__row', p.id === you && 'is-you', !p.connected && 'is-away')}>
             {showRound && (
               <span className={cx('scoreboard__mark', `is-${p.round.status}`)} title={STATUS_WORD[p.round.status]}>
-                {STATUS_MARK[p.round.status]}
+                <StatusMark status={p.round.status} />
                 <span className="sr-only">{STATUS_WORD[p.round.status]}</span>
               </span>
             )}

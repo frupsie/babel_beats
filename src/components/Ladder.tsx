@@ -1,9 +1,9 @@
 import type { GuessEntry, RoundState } from '../lib/game';
 import { cx, fmtSeconds } from '../lib/format';
+import { Mark } from './Mark';
 
 type CellState = 'skip' | 'wrong' | 'right' | 'current' | 'future';
 
-const MARK: Record<CellState, string> = { skip: '»', wrong: '✕', right: '✓', current: '', future: '' };
 const WORD: Record<CellState, string> = {
   skip: 'skipped',
   wrong: 'wrong guess',
@@ -27,9 +27,9 @@ export function Ladder({ round }: { round: RoundState }) {
         return (
           <li key={i} className={cx('ladder__cell', `is-${state}`)} aria-current={state === 'current' ? 'step' : undefined}>
             <span className="ladder__time">{fmtSeconds(seconds)}</span>
-            {MARK[state] && (
+            {(state === 'skip' || state === 'wrong' || state === 'right') && (
               <span className="ladder__mark" aria-hidden="true">
-                {MARK[state]}
+                <Mark kind={state} />
               </span>
             )}
             <span className="sr-only">{`Attempt ${i + 1}, ${WORD[state]}`}</span>

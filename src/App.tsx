@@ -330,7 +330,9 @@ export default function App() {
   const ladder = ladderFor(settings.difficulty);
   // After a skip, the record says "Loading" for the second before the longer clip starts by itself.
   const vinylLabel = phase === 'loading' ? 'Tuning' : autoPending ? 'Loading' : finished ? `${FULL_PREVIEW_SECONDS}s` : fmtSeconds(clip);
-  const vinylAria = autoPending
+  const vinylAria = phase === 'loading'
+    ? 'Loading the song'
+    : autoPending
     ? 'Loading the next clip'
     : finished
       ? playing ? 'Stop the preview' : 'Play the 30 second preview'
@@ -344,26 +346,25 @@ export default function App() {
       <InkFilter />
 
       <header className="masthead">
-        <div>
-          <p className="masthead__kicker">
-            <span>Guess the song</span>
-            <i aria-hidden="true">/</i>
-            <span lang="zh-Hant">猜歌</span>
-            <i aria-hidden="true">/</i>
-            <span lang="ja">イントロクイズ</span>
-          </p>
-          <h1 className="wordmark">
-            <button type="button" className="wordmark__home" aria-label="Babel Beats, back to the home page" onClick={goHome}>
-              <span className="wordmark__line" data-text="Babel" aria-hidden="true">
-                Babel
-              </span>
-              <span className="wordmark__line wordmark__line--b" data-text="Beats" aria-hidden="true">
-                Beats
-              </span>
-            </button>
-          </h1>
-        </div>
-        <div className="masthead__side">
+        <h1 className="wordmark">
+          <button type="button" className="wordmark__home" aria-label="Babel Beats, back to the home page" onClick={goHome}>
+            <span className="wordmark__line" data-text="Babel" aria-hidden="true">
+              Babel
+            </span>
+            <span className="wordmark__line wordmark__line--b" data-text="Beats" aria-hidden="true">
+              Beats
+            </span>
+          </button>
+        </h1>
+        {/* The title in the three languages of the game; it sits beside the lettering, not above it. */}
+        <p className="masthead__tagline">
+          <span>Guess the song</span>
+          <i aria-hidden="true">/</i>
+          <span lang="zh-Hant">猜歌</span>
+          <i aria-hidden="true">/</i>
+          <span lang="ja">イントロクイズ</span>
+        </p>
+        <div className="masthead__actions">
           {mode === 'solo' && (
             <button
               type="button"
@@ -377,8 +378,12 @@ export default function App() {
               Play with friends
             </button>
           )}
-          <span className="chip">
-            Streak <b>{stats.streak}</b>
+          <span className="chip" title="Songs guessed in a row">
+            <svg className="chip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 3c1.3 3.2 5.2 5.2 5.2 9.6a5.2 5.2 0 0 1-10.4 0c0-1.9.8-3.2 1.7-4.3.5 1.4 1.1 2 1.9 2.3C10.2 8 10.7 5.4 12 3z" />
+            </svg>
+            <span className="chip__word">Streak</span>
+            <b>{stats.streak}</b>
           </span>
           <button type="button" className="btn btn--small" onClick={() => statsDialogRef.current?.showModal()}>
             Stats

@@ -140,28 +140,21 @@ button {
   padding: max(20px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
 }
 
+/* The lettering on the left; the actions top right; the three-language title bottom right, level with "BEATS". The
+   wordmark scales with the window's height as well as its width, so a short laptop window still has room for the game. */
 .masthead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: 16px;
+  margin-bottom: clamp(18px, 3.6dvh, 32px);
 }
-.masthead__kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 9px;
-  margin: 0 0 12px;
-  font: 500 0.7rem var(--f-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.masthead .wordmark {
+  grid-row: 1 / span 2;
 }
-.masthead__kicker i {
-  font-style: normal;
-  opacity: 0.45;
-}
-.masthead__side {
+.masthead__actions {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -169,11 +162,32 @@ button {
   gap: 10px;
   padding-top: 4px;
 }
+.masthead__tagline {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px 10px;
+  margin: 0;
+  padding-bottom: 0.4em;
+  font: 500 0.75rem var(--f-mono);
+  letter-spacing: 0.14em;
+  text-align: right;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.masthead__tagline i {
+  font-style: normal;
+  opacity: 0.5;
+}
 
 /* Two offset ink passes: black on top, colour slipped out of register underneath. */
 .wordmark {
   margin: 0;
-  font: 400 clamp(3.1rem, 13vw, 6.6rem) / 0.86 var(--f-display);
+  font: 400 clamp(2.8rem, min(10vw, 10.5dvh), 6.6rem) / 0.86 var(--f-display);
   letter-spacing: -0.015em;
   text-transform: uppercase;
   isolation: isolate;
@@ -214,8 +228,10 @@ button {
   -webkit-tap-highlight-color: transparent;
   transition: translate 0.12s;
 }
-.wordmark__home:hover {
-  translate: 0 -2px;
+@media (hover: hover) {
+  .wordmark__home:hover {
+    translate: 0 -2px;
+  }
 }
 .wordmark__home:active {
   translate: 0 1px;
@@ -274,7 +290,7 @@ button {
 }
 .note--mono {
   margin: 10px 0 24px;
-  font: 500 0.66rem var(--f-mono);
+  font: 500 0.72rem var(--f-mono);
   letter-spacing: 0.05em;
 }
 .note--tight {
@@ -283,18 +299,32 @@ button {
 }
 
 .chip {
-  padding: 8px 13px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--paper-hi);
-  font: 500 0.7rem var(--f-mono);
+  font: 500 0.75rem var(--f-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 .chip b {
-  margin-left: 0.5em;
-  font-weight: 700;
+  font: 800 0.95rem var(--f-body);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.chip__icon {
+  width: 17px;
+  height: 17px;
+  fill: var(--yellow);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
 }
 
 .tag {
@@ -306,7 +336,7 @@ button {
   border-radius: 999px;
   background: var(--lang);
   color: var(--on-lang);
-  font: 700 0.68rem var(--f-mono);
+  font: 700 0.72rem var(--f-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: middle;
@@ -332,9 +362,11 @@ button {
   box-shadow: var(--hard);
   transition: transform 0.09s, box-shadow 0.09s, background-color 0.15s;
 }
-.btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 var(--ink);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
 }
 .btn:active:not(:disabled) {
   transform: translate(3px, 3px);
@@ -349,8 +381,9 @@ button {
   background: var(--yellow);
 }
 .btn--small {
-  padding: 8px 14px;
-  font-size: 0.7rem;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.75rem;
   box-shadow: 3px 3px 0 var(--ink);
 }
 
@@ -369,6 +402,8 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
   gap: 14px;
+  /* three tiles at most this wide each, so a wide card (a tablet) does not blow them up into slabs */
+  max-width: 480px;
 }
 
 .stamp {
@@ -407,14 +442,26 @@ button {
   font: 400 clamp(2.5rem, 9vw, 3.4rem) / 1 var(--f-display);
 }
 .stamp__name {
-  font: 700 0.62rem var(--f-mono);
+  font: 700 0.72rem var(--f-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* The count is a small paper label, so it reads the same on blue, orange and pink. Numbers are in the body face: the mono
+   face's slashed zero looks like a strike-through at this size. */
 .stamp__count {
-  font: 500 0.58rem var(--f-mono);
-  letter-spacing: 0.06em;
-  opacity: 0.7;
+  padding: 1px 9px 2px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  font: 700 0.72rem / 1.3 var(--f-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stamp[aria-pressed='false'] .stamp__count {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  color: var(--ink-soft);
 }
 .stamp[aria-pressed='false'] {
   border-style: dashed;
@@ -441,25 +488,25 @@ button {
   mask-image: linear-gradient(160deg, transparent 38%, #000);
 }
 .stamp[aria-pressed='true']::after {
-  content: '✓';
+  content: '';
   position: absolute;
   top: -11px;
   right: -11px;
-  display: grid;
-  place-items: center;
   width: 27px;
   height: 27px;
   border: 3px solid var(--ink);
   border-radius: 50%;
-  background: var(--yellow);
-  color: var(--ink);
-  font: 700 0.78rem var(--f-mono);
+  background: var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317140f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.8l4.4 4.4L18.8 8'/%3E%3C/svg%3E") center / 15px no-repeat;
 }
-.stamp:hover {
-  transform: rotate(0deg) translateY(-3px);
+@media (hover: hover) {
+  .stamp:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
 }
-.stamp[aria-pressed='true']:hover {
-  transform: rotate(0deg) translate(-2px, -5px);
+@media (hover: hover) {
+  .stamp[aria-pressed='true']:hover {
+    transform: rotate(0deg) translate(-2px, -5px);
+  }
 }
 .stamp:active {
   transform: rotate(var(--tilt)) scale(0.95);
@@ -486,6 +533,7 @@ button {
 .pool {
   container: pool / inline-size;
   min-width: 0;
+  max-width: 560px;
   margin: 0 0 28px;
   padding: 0;
   overflow: hidden;
@@ -498,20 +546,32 @@ button {
   position: relative;
   min-width: 0;
 }
+/* The dividers are the grid's gap showing the ink behind it. */
 .pool__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  background: var(--ink);
 }
-.pool__opt + .pool__opt {
-  border-left: 3px solid var(--ink);
+.pool__opt {
+  background: var(--paper-hi);
 }
-@container pool (max-width: 340px) {
+/* Narrow cards keep the three tabs in one row (the chart's date drops out and the labels shrink and wrap between words);
+   only the very narrowest stack them. */
+@container pool (max-width: 400px) {
+  .pool__face {
+    padding: 10px 8px 9px;
+  }
+  .pool__face b {
+    font-size: 0.74rem;
+  }
+  .pool__aside {
+    display: none;
+  }
+}
+@container pool (max-width: 270px) {
   .pool__grid {
     grid-template-columns: 1fr;
-  }
-  .pool__opt + .pool__opt {
-    border-top: 3px solid var(--ink);
-    border-left: 0;
   }
   .pool__face {
     flex-direction: row;
@@ -539,16 +599,18 @@ button {
 }
 .pool__face b {
   font: 400 0.8rem / 1.15 var(--f-display);
-  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .pool__face small {
-  font: 500 0.58rem var(--f-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.7;
+  font: 600 0.72rem var(--f-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  opacity: 0.78;
 }
-.pool__opt:hover input:not(:checked):not(:disabled) + .pool__face {
-  background: var(--paper);
+@media (hover: hover) {
+  .pool__opt:hover input:not(:checked):not(:disabled) + .pool__face {
+    background: var(--paper);
+  }
 }
 .pool__opt input:checked + .pool__face {
   background: var(--ink);
@@ -590,18 +652,22 @@ button {
   cursor: pointer;
 }
 .seg__opt span {
-  display: block;
-  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 15px;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--paper-hi);
-  font: 500 0.72rem var(--f-mono);
+  font: 500 0.76rem var(--f-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transition: background-color 0.12s, color 0.12s, transform 0.12s;
 }
-.seg__opt:hover span {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .seg__opt:hover span {
+    transform: translateY(-2px);
+  }
 }
 .seg__opt input:checked + span {
   background: var(--ink);
@@ -613,12 +679,14 @@ button {
 }
 /* how many songs a choice leaves in play, and a choice that would leave none */
 .seg__n {
-  margin-left: 0.55em;
-  font-size: 0.85em;
-  opacity: 0.6;
+  margin-left: 0.6em;
+  font: 700 0.78rem var(--f-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  opacity: 0.62;
 }
 .seg__opt input:checked + span .seg__n {
-  opacity: 0.75;
+  opacity: 0.8;
 }
 .seg__opt input:disabled {
   cursor: not-allowed;
@@ -627,8 +695,10 @@ button {
   border-style: dashed;
   opacity: 0.4;
 }
-.seg__opt:hover input:disabled + span {
-  transform: none;
+@media (hover: hover) {
+  .seg__opt:hover input:disabled + span {
+    transform: none;
+  }
 }
 .seg:disabled {
   opacity: 0.4;
@@ -636,8 +706,10 @@ button {
 .seg:disabled .seg__opt input {
   cursor: not-allowed;
 }
-.seg:disabled .seg__opt:hover span {
-  transform: none;
+@media (hover: hover) {
+  .seg:disabled .seg__opt:hover span {
+    transform: none;
+  }
 }
 
 .howto {
@@ -664,7 +736,7 @@ button {
   height: 1.7em;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  font: 700 0.68rem var(--f-mono);
+  font: 700 0.72rem var(--f-mono);
 }
 
 /* ------------------------------------------------------------------ stage */
@@ -711,15 +783,53 @@ button {
     order: 3;
   }
 }
-@media (max-width: 620px) {
-  .masthead {
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 24px;
+/* Phones and tablets (too narrow for the lettering and the buttons side by side): the lettering, its title under it, then
+   the row of actions. */
+@media (max-width: 899px) {
+  .wordmark {
+    font-size: clamp(2.8rem, min(13vw, 10.5dvh), 5.6rem);
   }
-  .masthead__side {
+  .masthead {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 10px;
+    margin-bottom: 22px;
+  }
+  .masthead .wordmark {
+    grid-row: auto;
+  }
+  .masthead__tagline {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
     justify-content: flex-start;
-    padding-top: 0;
+    padding-bottom: 0;
+    text-align: left;
+  }
+  .masthead__actions {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+}
+/* On phones the actions fit one row: the streak chip drops its word and keeps the flame. */
+@media (max-width: 620px) {
+  .masthead__actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .masthead__actions .btn {
+    padding-inline: 14px;
+  }
+  .chip__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
 }
 
@@ -730,11 +840,82 @@ button {
   display: contents;
 }
 
+/* The record fits the window: full size when there is room, smaller on a short phone or laptop window, so the guess box and
+   the buttons under it stay on screen with it. The numbers are what else the game card holds (about 380px below the record
+   in solo play, 440px in a party round with its timer); a desktop window also has the header above, see the short-window
+   block near the end of this file. */
 .vinyl {
+  container-type: inline-size;
   position: relative;
-  width: min(100%, 320px);
+  width: min(100%, 320px, max(170px, calc(100dvh - 380px)));
   aspect-ratio: 1;
   margin: 4px auto 2px;
+}
+/* the play icon and the clip length scale with the record, so a small record does not crowd them together */
+.vinyl__icon {
+  width: clamp(18px, 9.5cqw, 30px);
+  height: clamp(18px, 9.5cqw, 30px);
+}
+.party-round .vinyl {
+  width: min(100%, 320px, max(170px, calc(100dvh - 440px)));
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  .vinyl,
+  .party-round .vinyl {
+    width: min(100%, 320px);
+  }
+}
+/* The tonearm: parked beside the record, then swung onto the grooves while a clip plays. */
+.vinyl__arm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(1.5px 2.5px 0 rgba(23, 20, 15, 0.28));
+}
+.vinyl__swing {
+  transform-box: view-box;
+  transform-origin: 96% 96%;
+  transform: rotate(50deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+.vinyl.is-playing .vinyl__swing {
+  transform: rotate(0deg);
+  transition-duration: 0.34s;
+  transition-delay: 0s;
+}
+.arm__tube-ink,
+.arm__tube-fill,
+.arm__head-ink,
+.arm__head-fill {
+  fill: none;
+  stroke-linecap: round;
+}
+.arm__tube-ink {
+  stroke: var(--ink);
+  stroke-width: 2.9;
+}
+.arm__tube-fill {
+  stroke: var(--paper-hi);
+  stroke-width: 1.1;
+}
+.arm__head-ink {
+  stroke: var(--ink);
+  stroke-width: 5.6;
+}
+.arm__head-fill {
+  stroke: var(--yellow);
+  stroke-width: 2.8;
+}
+.arm__base {
+  fill: var(--yellow);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.arm__pin {
+  fill: var(--ink);
 }
 .vinyl__ring {
   position: absolute;
@@ -824,8 +1005,10 @@ button {
   translate: -50% -50%;
   transition: scale 0.12s;
 }
-.vinyl__btn:hover:not(:disabled) {
-  scale: 1.07;
+@media (hover: hover) {
+  .vinyl__btn:hover:not(:disabled) {
+    scale: 1.07;
+  }
 }
 .vinyl__btn:active:not(:disabled) {
   scale: 0.93;
@@ -842,7 +1025,7 @@ button {
   display: none;
 }
 .vinyl__time {
-  font: 700 0.76rem var(--f-mono);
+  font: 700 clamp(0.68rem, 4.2cqw, 0.76rem) var(--f-mono);
   letter-spacing: 0.04em;
 }
 
@@ -859,7 +1042,7 @@ button {
 .tries {
   min-width: 0;
   margin: 0;
-  font: 500 0.68rem / 1.45 var(--f-mono);
+  font: 500 0.74rem / 1.45 var(--f-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   overflow-wrap: break-word;
@@ -876,8 +1059,8 @@ button {
   display: grid;
   flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 3px solid var(--ink);
   border-radius: 50%;
@@ -886,9 +1069,11 @@ button {
   box-shadow: 2px 2px 0 var(--ink);
   transition: transform 0.09s, box-shadow 0.09s, background-color 0.15s;
 }
-.volume__btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--ink);
+@media (hover: hover) {
+  .volume__btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
 }
 .volume__btn:active {
   transform: translate(2px, 2px);
@@ -961,7 +1146,7 @@ button {
 }
 .volume__value {
   min-width: 3.5ch;
-  font: 700 0.68rem var(--f-mono);
+  font: 700 0.74rem var(--f-mono);
   letter-spacing: 0.04em;
   text-align: right;
   text-transform: uppercase;
@@ -979,11 +1164,11 @@ button {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 48px;
+  min-height: 52px;
   border: 2px solid var(--ink);
   border-radius: 9px;
   background: var(--paper);
-  font: 700 0.64rem var(--f-mono);
+  font: 700 0.74rem var(--f-mono);
   transition: translate 0.2s, background-color 0.2s;
 }
 .ladder__cell.is-future {
@@ -1010,16 +1195,33 @@ button {
 .ladder__cell.is-right .ladder__time {
   align-self: end;
   padding-bottom: 3px;
-  font-size: 0.54rem;
-  opacity: 0.6;
+  font-size: 0.64rem;
+  opacity: 0.7;
 }
 .ladder__mark {
   position: absolute;
-  inset: 0 0 11px;
+  inset: 0 0 14px;
   display: grid;
   place-items: center;
-  font: 700 1.2rem var(--f-mono);
+  font-size: 1.25rem;
   pointer-events: none;
+}
+/* the drawn marks: one stroke weight everywhere, and a stamp-down when an attempt is spent */
+.mark {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mark__solid {
+  fill: currentColor;
+  stroke: none;
+}
+.ladder__mark .mark {
+  animation: mark-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .ladder.is-skeleton .ladder__cell {
   animation: pulse 1.2s ease-in-out infinite;
@@ -1098,7 +1300,7 @@ button {
   padding: 7px 14px;
   border-bottom: 2px solid var(--ink);
   background: var(--paper-hi);
-  font: 700 0.62rem var(--f-mono);
+  font: 700 0.72rem var(--f-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -1135,7 +1337,7 @@ button {
 }
 .opt__sub {
   overflow: hidden;
-  font: 500 0.66rem var(--f-mono);
+  font: 500 0.72rem var(--f-mono);
   color: var(--ink-soft);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1156,13 +1358,15 @@ button {
 }
 .guess__hint {
   margin: 8px 2px 0;
-  font: 500 0.68rem / 1.5 var(--f-mono);
+  font: 500 0.72rem / 1.5 var(--f-mono);
   color: var(--ink-soft);
 }
+/* a text link with a generous tap area around it */
 .guess__giveup {
   display: block;
-  margin: 16px auto 0;
-  font-size: 0.85rem;
+  margin: 6px auto 0;
+  padding: 10px 14px;
+  font-size: 0.88rem;
 }
 .linkish:disabled {
   opacity: 0.4;
@@ -1186,14 +1390,14 @@ button {
 
 .reveal__main {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 .reveal__art {
   display: block;
-  width: 112px;
-  height: 112px;
+  width: 128px;
+  height: 128px;
   border: 3px solid var(--ink);
   border-radius: 12px;
   background: var(--paper-lo);
@@ -1206,26 +1410,28 @@ button {
   align-items: center;
   gap: 6px 10px;
   margin: 0 0 8px;
-  font: 500 0.68rem var(--f-mono);
+  font: 500 0.74rem var(--f-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 .reveal__title {
   margin: 0;
-  font: 900 1.55rem / 1.15 var(--f-body);
+  font: 900 1.8rem / 1.12 var(--f-body);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .reveal__title:lang(en) {
-  font: 400 1.5rem / 1.15 var(--f-display);
+  font: 400 1.7rem / 1.12 var(--f-display);
 }
 .reveal__sub {
-  margin: 5px 0 0;
-  font: 500 0.72rem var(--f-mono);
+  margin: 6px 0 0;
+  font: 500 0.78rem var(--f-mono);
   color: var(--ink-soft);
 }
 .reveal__artist {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
+  font-size: 1.05rem;
   font-weight: 700;
 }
 .reveal__actions {
@@ -1282,7 +1488,7 @@ button {
 
 .footer {
   margin-top: 46px;
-  font: 500 0.66rem / 1.7 var(--f-mono);
+  font: 500 0.74rem / 1.7 var(--f-mono);
   letter-spacing: 0.05em;
   color: var(--ink-soft);
   animation: rise 0.6s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -1292,9 +1498,13 @@ button {
   margin: 0;
 }
 .footer .footer__links {
-  margin-bottom: 10px;
-  font: 700 0.8rem var(--f-body);
+  margin-bottom: 2px;
+  font: 700 0.86rem var(--f-body);
   letter-spacing: 0;
+}
+/* a generous target around a small link */
+.footer__links .linkish {
+  padding: 12px 0;
 }
 .footer__links .linkish {
   color: var(--ink);
@@ -1343,8 +1553,8 @@ button {
   text-align: center;
 }
 .numbers dt {
-  font: 500 0.56rem var(--f-mono);
-  letter-spacing: 0.1em;
+  font: 500 0.7rem var(--f-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -1447,7 +1657,7 @@ button {
   display: flex;
   justify-content: space-between;
   margin-top: 2px;
-  font: 500 0.62rem var(--f-mono);
+  font: 500 0.72rem var(--f-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -1489,7 +1699,7 @@ button {
 .field__label {
   display: block;
   margin-bottom: 6px;
-  font: 700 0.66rem var(--f-mono);
+  font: 700 0.72rem var(--f-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -1523,7 +1733,7 @@ button {
 }
 .room-card__label {
   margin: 0;
-  font: 700 0.62rem var(--f-mono);
+  font: 700 0.72rem var(--f-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -1567,11 +1777,11 @@ button {
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  font: 700 0.72rem var(--f-mono);
+  font-size: 0.9rem;
 }
 .scoreboard__mark.is-won {
   background: var(--good);
@@ -1611,14 +1821,18 @@ button {
 .pip {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: 2px solid var(--ink);
   border-radius: 4px;
   background: var(--paper);
-  font: 700 0.6rem / 1 var(--f-mono);
+  font-size: 0.7rem;
   font-style: normal;
   transition: background-color 0.2s;
+}
+.pip .mark {
+  stroke-width: 3.6;
+  animation: mark-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .pip.is-skip {
   background: var(--paper-lo);
@@ -1644,7 +1858,7 @@ button {
   background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--ink) 18%, transparent) 3px 5px);
 }
 .progress__label {
-  font: 500 0.62rem var(--f-mono);
+  font: 500 0.72rem var(--f-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -1968,6 +2182,13 @@ button {
     rotate: 360deg;
   }
 }
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    scale: 2.1;
+    rotate: -14deg;
+  }
+}
 @keyframes pulse {
   50% {
     opacity: 0.55;
@@ -1980,24 +2201,51 @@ button {
     box-shadow: 6px 6px 0 var(--ink);
   }
   .reveal__main {
-    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     gap: 14px;
   }
   .reveal__art {
-    width: 84px;
-    height: 84px;
+    width: 96px;
+    height: 96px;
   }
   .reveal__title,
   .reveal__title:lang(en) {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
   }
   .result-stamp {
     top: 10px;
     right: 8px;
   }
   .ladder__cell {
-    min-height: 44px;
-    font-size: 0.6rem;
+    min-height: 46px;
+    font-size: 0.7rem;
+  }
+  /* The language stamps are a row of compact tiles, so the record is not pushed off the first screen. */
+  .stamps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stamp {
+    aspect-ratio: auto;
+    min-height: 96px;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  .stamp__glyph {
+    font-size: 2.3rem;
+  }
+  .note {
+    margin-bottom: 20px;
+  }
+  .board {
+    gap: 26px;
+  }
+  /* "Tap to play" keeps to one line next to the volume control. */
+  .tries {
+    letter-spacing: 0.1em;
+  }
+  .volume__value {
+    display: none;
   }
   .opt__artist {
     max-width: 34vw;
@@ -2010,11 +2258,88 @@ button {
     width: 92px;
   }
 }
+/* On the narrowest phones the three header buttons need two rows. */
+@media (max-width: 359px) {
+  .masthead__actions {
+    flex-wrap: wrap;
+  }
+}
 /* Only the very smallest phones lose the number; the slider fill still shows the level. */
 @media (max-width: 340px) {
   .volume__value {
     display: none;
   }
+}
+
+/* A short desktop window (a laptop with its toolbars): tighter spacing so the guess box, Skip and Give up stay in view with the
+   record. The record's own size follows the window height, see .vinyl. */
+@media (min-width: 900px) and (min-height: 521px) and (max-height: 899px) {
+  .app {
+    padding-top: 14px;
+  }
+  .masthead {
+    margin-bottom: 14px;
+  }
+  .wordmark {
+    font-size: clamp(2.6rem, min(10vw, 8.6dvh), 6.6rem);
+  }
+  .stage {
+    padding: 20px 20px 12px;
+  }
+  .vinyl {
+    width: min(100%, 320px, max(170px, calc(85dvh - 334px)));
+    margin-top: 0;
+  }
+  .party-round .vinyl {
+    width: min(100%, 320px, max(170px, calc(85dvh - 392px)));
+  }
+  .party-round__bar {
+    margin: 6px 0 8px;
+  }
+  .deck {
+    margin: 8px 0 6px;
+  }
+  .ladder {
+    margin-bottom: 14px;
+  }
+  .ladder__cell {
+    min-height: 46px;
+  }
+  .guess__actions {
+    margin-top: 12px;
+  }
+  .guess__giveup {
+    margin-top: 2px;
+  }
+  .guess__giveup.linkish {
+    padding: 8px 14px;
+  }
+}
+
+/* ------------------------------------------------------------------ browser surfaces */
+
+/* The parts the browser draws by default belong to the paper too: selected text, the caret, scrollbars. */
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+input {
+  caret-color: var(--blue);
+}
+html {
+  scrollbar-color: var(--ink) var(--paper-lo);
+}
+.guess__list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) var(--paper);
+}
+/* Headings break evenly instead of leaving one word on a line of its own. (Hover lifts live in `@media (hover: hover)`
+   blocks throughout, because a phone keeps hover where it is after a tap.) */
+:where(h1, h2, h3, .sheet__title, .party__title, .notice h2) {
+  text-wrap: balance;
+}
+:where(.note, .notice p, .howto li, .about li) {
+  text-wrap: pretty;
 }
 
 @media (prefers-reduced-motion: reduce) {

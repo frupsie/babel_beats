@@ -17,16 +17,35 @@ interface Props {
 }
 
 const PlayIcon = () => (
-  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+  <svg className="vinyl__icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M7 4.5v15L20 12z" fill="currentColor" />
   </svg>
 );
 
 const StopIcon = () => (
-  <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+  <svg className="vinyl__icon" viewBox="0 0 24 24" aria-hidden="true">
     <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" />
   </svg>
 );
+
+/**
+ * The tonearm: parked beside the record, and lowered onto the grooves while a clip plays (the swing is in the CSS, keyed to
+ * `.is-playing`). Drawn in the record's own 100-unit box with its pivot in the bottom-right corner, so it scales with it.
+ */
+function Tonearm() {
+  return (
+    <svg className="vinyl__arm" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <g className="vinyl__swing">
+        <path className="arm__tube-ink" d="M96 96 76 78" />
+        <path className="arm__tube-fill" d="M96 96 76 78" />
+        <path className="arm__head-ink" d="M76.5 78.4 67.5 70.4" />
+        <path className="arm__head-fill" d="M76.5 78.4 67.5 70.4" />
+      </g>
+      <rect className="arm__base" x="91.2" y="91.2" width="9.6" height="9.6" rx="2.6" />
+      <circle className="arm__pin" cx="96" cy="96" r="1.9" />
+    </svg>
+  );
+}
 
 /** The record: press the label to play. The ring around it fills in real time as the clip plays. */
 export function Vinyl({ loading, playing, label, ariaLabel, art, disabled, onToggle, progress = null }: Props) {
@@ -55,6 +74,7 @@ export function Vinyl({ loading, playing, label, ariaLabel, art, disabled, onTog
           <i className="vinyl__notch" />
         </div>
       </div>
+      <Tonearm />
       <button type="button" className={cx('vinyl__btn', art && 'has-art')} onClick={onToggle} disabled={disabled} aria-label={ariaLabel}>
         {playing ? <StopIcon /> : <PlayIcon />}
         <span className="vinyl__time">{showProgress ? `${Math.round(progress * 100)}%` : label}</span>
